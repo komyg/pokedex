@@ -120,3 +120,28 @@ export function parseEvolutionChain(chain: EvolutionChain): ParsedEvolution {
   dfs(chain.chain);
   return result;
 }
+
+// Fetch and cache the full list of Pokémon names, then search for the first
+// match that includes the query (case-insensitive). Prefer names that start
+// with the query; fall back to the first alphabetical include match.
+export async function findFirstPokemonNameByPartial(
+  query: string
+): Promise<string | null> {
+  const listUrl = `${API_BASE}/pokemon?limit=2000&offset=0`;
+  type ListResponse = { results: NamedAPIResource[] };
+  const data = await cachedFetch<ListResponse>(listUrl);
+  const q = query.toLowerCase();
+  const candidates = data.results
+    .map((r) => r.name)
+    .filter((name) => name.toLowerCase().includes(q));
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    const aStarts = a.startsWith(q) ? 0 : 1;
+    const bStarts = b.startsWith(q) ? 0 : 1;
+    if (aStarts !== bStarts) return aStarts - bStarts;
+    return a.localeCompare(b);
+  });
+  return candidates[0];
+}

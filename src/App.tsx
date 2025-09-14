@@ -9,6 +9,7 @@ import {
   getPokemon,
   getSpecies,
   parseEvolutionChain,
+  findFirstPokemonNameByPartial,
 } from './api/pokeapi';
 import type { Pokemon } from './api/pokeapi';
 
@@ -25,7 +26,19 @@ export default function App() {
       setIsLoading(true);
       setError(null);
       try {
-        const p = await getPokemon(query);
+        // Allow partial searches: find the first matching name if needed
+        const resolvedName = await (async () => {
+          try {
+            // If query already matches an exact Pokémon, this will succeed
+            const exact = await getPokemon(query);
+            return exact.name;
+          } catch {
+            const byPartial = await findFirstPokemonNameByPartial(query);
+            if (!byPartial) throw new Error('No Pokémon found');
+            return byPartial;
+          }
+        })();
+        const p = await getPokemon(resolvedName);
         if (cancelled) return;
         setPokemon(p);
         const species = await getSpecies(p.id);
