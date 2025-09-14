@@ -52,9 +52,6 @@ export default function PokemonCard({ pokemon }: Props) {
 
   return (
     <section className="pokedex-card" aria-live="polite">
-      <div className="pokedex-top">
-        <div className="status-strip" />
-      </div>
       <div className="pokedex-body">
         <div className="screen">
           {displayedSprite ? (
