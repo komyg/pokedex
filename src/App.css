@@ -254,8 +254,8 @@
 /* Decorative Pokéball in the lower-right */
 .pokeball-decor {
   position: absolute;
-  right: -72px;
-  bottom: -56px;
+  right: -150px;
+  bottom: -10px;
   width: 340px;
   height: 340px;
   opacity: 0.22;
@@ -265,22 +265,4 @@
   z-index: 7; /* above content */
   transform: rotate(-40deg) scale(1.1);
   transform-origin: 100% 100%;
-}
-
-@media (min-width: 420px) {
-  .pokeball-decor {
-    width: 380px;
-    height: 380px;
-    right: -80px;
-    bottom: -64px;
-  }
-}
-
-@media (min-width: 640px) {
-  .pokeball-decor {
-    width: 420px;
-    height: 420px;
-    right: -110px;
-    bottom: -72px;
-  }
 }
