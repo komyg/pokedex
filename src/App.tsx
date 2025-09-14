@@ -3,18 +3,20 @@ import './App.css';
 import SearchBar from './components/SearchBar';
 import PokemonCard from './components/PokemonCard';
 import EvolutionList from './components/EvolutionList';
+import PokeballDecor from './components/PokeballDecor';
 import {
   getEvolutionChainByUrl,
   getPokemon,
   getSpecies,
   parseEvolutionChain,
 } from './api/pokeapi';
+import type { Pokemon } from './api/pokeapi';
 
 export default function App() {
   const [query, setQuery] = useState('pikachu');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pokemon, setPokemon] = useState<any | null>(null);
+  const [pokemon, setPokemon] = useState<Pokemon | null>(null);
   const [evolution, setEvolution] = useState<string[] | null>(null);
 
   useEffect(() => {
@@ -31,9 +33,11 @@ export default function App() {
         const evo = await getEvolutionChainByUrl(species.evolution_chain.url);
         if (cancelled) return;
         setEvolution(parseEvolutionChain(evo));
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (!cancelled) {
-          setError(e?.message ?? 'Failed to load Pokémon');
+          const message =
+            e instanceof Error ? e.message : 'Failed to load Pokémon';
+          setError(message);
           setPokemon(null);
           setEvolution(null);
         }
@@ -62,6 +66,7 @@ export default function App() {
               <EvolutionList chain={evolution} />
             </>
           )}
+          <PokeballDecor />
         </div>
       </main>
       <footer className="app-footer">
